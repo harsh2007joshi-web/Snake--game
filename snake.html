@@ -1,0 +1,1718 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Snake Game</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+
+            margin: 0;
+
+            min-height: 100vh;
+
+            background: white;
+
+            font-family: Arial, sans-serif;
+
+            display: flex;
+
+            justify-content: center;
+
+            align-items: center;
+
+            color: #222;
+        }
+
+        .game-container {
+
+            text-align: center;
+
+            width: 95%;
+
+            max-width: 650px;
+        }
+
+        h1 {
+
+            margin: 0 0 5px 0;
+
+            font-size: 42px;
+
+            color: #16a34a;
+        }
+
+        .subtitle {
+
+            color: #777;
+
+            margin-bottom: 20px;
+        }
+
+        .score-container {
+
+            display: flex;
+
+            justify-content: space-between;
+
+            background: #f5f5f5;
+
+            border: 2px solid #ddd;
+
+            border-radius: 12px;
+
+            padding: 12px 25px;
+
+            margin-bottom: 15px;
+        }
+
+        .score-box {
+
+            min-width: 100px;
+        }
+
+        .score-title {
+
+            font-size: 12px;
+
+            color: #777;
+
+            text-transform: uppercase;
+        }
+
+        .score {
+
+            font-size: 25px;
+
+            font-weight: bold;
+
+            color: #16a34a;
+        }
+
+        canvas {
+
+            display: block;
+
+            width: 100%;
+
+            max-width: 600px;
+
+            height: auto;
+
+            margin: auto;
+
+            background: white;
+
+            border: 4px solid #222;
+
+            border-radius: 10px;
+
+            box-shadow:
+                0 5px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .buttons {
+
+            margin-top: 18px;
+
+            display: flex;
+
+            justify-content: center;
+
+            gap: 10px;
+        }
+
+        button {
+
+            border: none;
+
+            padding: 12px 25px;
+
+            border-radius: 8px;
+
+            font-size: 16px;
+
+            font-weight: bold;
+
+            cursor: pointer;
+
+            background: #222;
+
+            color: white;
+        }
+
+        button:hover {
+
+            background: #444;
+        }
+
+        .restart {
+
+            background: #16a34a;
+        }
+
+        .restart:hover {
+
+            background: #15803d;
+        }
+
+        .instructions {
+
+            margin-top: 15px;
+
+            color: #777;
+
+            font-size: 14px;
+        }
+
+        /* GAME OVER */
+
+        .game-over {
+
+            position: fixed;
+
+            left: 0;
+
+            top: 0;
+
+            width: 100%;
+
+            height: 100%;
+
+            background:
+                rgba(255, 255, 255, 0.95);
+
+            display: none;
+
+            justify-content: center;
+
+            align-items: center;
+
+            flex-direction: column;
+
+            z-index: 10;
+        }
+
+        .game-over h2 {
+
+            font-size: 50px;
+
+            color: #dc2626;
+
+            margin-bottom: 10px;
+        }
+
+        .game-over p {
+
+            font-size: 22px;
+
+            color: #555;
+        }
+
+        .new-record {
+
+            color: #16a34a;
+
+            font-size: 20px;
+
+            font-weight: bold;
+
+            margin-bottom: 15px;
+        }
+
+        @media (max-width: 600px) {
+
+            h1 {
+
+                font-size: 32px;
+            }
+
+            .score-container {
+
+                padding: 10px;
+            }
+
+            .score {
+
+                font-size: 20px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<div class="game-container">
+
+
+    <h1>🐍 Snake Game</h1>
+
+
+    <div class="subtitle">
+
+        Eat the food and become the longest snake!
+
+    </div>
+
+
+    <!-- SCORE SECTION -->
+
+    <div class="score-container">
+
+
+        <div class="score-box">
+
+            <div class="score-title">
+
+                Score
+
+            </div>
+
+            <div
+                class="score"
+                id="score">
+
+                0
+
+            </div>
+
+        </div>
+
+
+        <div class="score-box">
+
+            <div class="score-title">
+
+                Highest Score
+
+            </div>
+
+            <div
+                class="score"
+                id="highScore">
+
+                0
+
+            </div>
+
+        </div>
+
+
+        <div class="score-box">
+
+            <div class="score-title">
+
+                Speed
+
+            </div>
+
+            <div
+                class="score"
+                id="speed">
+
+                1x
+
+            </div>
+
+        </div>
+
+
+    </div>
+
+
+    <!-- GAME CANVAS -->
+
+    <canvas
+        id="gameCanvas"
+        width="600"
+        height="600">
+    </canvas>
+
+
+    <!-- BUTTONS -->
+
+    <div class="buttons">
+
+
+        <button
+            class="restart"
+            onclick="restartGame()">
+
+            🔄 Restart
+
+        </button>
+
+
+        <button
+            onclick="pauseGame()"
+            id="pauseButton">
+
+            ⏸️ Pause
+
+        </button>
+
+
+    </div>
+
+
+    <div class="instructions">
+
+        Use
+        <b>Arrow Keys</b>
+        or
+        <b>W A S D</b>
+        to move
+
+    </div>
+
+
+</div>
+
+
+<!-- GAME OVER SCREEN -->
+
+<div
+    class="game-over"
+    id="gameOver">
+
+
+    <h2>
+
+        GAME OVER
+
+    </h2>
+
+
+    <p id="finalScore">
+
+        Score: 0
+
+    </p>
+
+
+    <div
+        class="new-record"
+        id="newRecord"
+        style="display:none;">
+
+        🏆 NEW HIGH SCORE!
+
+    </div>
+
+
+    <button
+        class="restart"
+        onclick="restartGame()">
+
+        🔄 Play Again
+
+    </button>
+
+
+</div>
+
+
+
+<script>
+
+
+/* =========================================
+   CANVAS
+========================================= */
+
+const canvas =
+    document.getElementById("gameCanvas");
+
+const ctx =
+    canvas.getContext("2d");
+
+
+/* =========================================
+   GAME SETTINGS
+========================================= */
+
+const tileSize = 30;
+
+const tiles =
+    canvas.width / tileSize;
+
+
+/* =========================================
+   GAME VARIABLES
+========================================= */
+
+let snake;
+
+let food;
+
+let direction;
+
+let nextDirection;
+
+let score = 0;
+
+
+/*
+   Get previously saved
+   highest score
+*/
+
+let highScore =
+    Number(
+        localStorage.getItem("snakeHighScore")
+    ) || 0;
+
+
+let gameTimer;
+
+let gameRunning = false;
+
+let paused = false;
+
+
+/* =========================================
+   DISPLAY SAVED HIGH SCORE
+========================================= */
+
+document.getElementById("highScore")
+    .textContent = highScore;
+
+
+/* =========================================
+   START GAME
+========================================= */
+
+function startGame() {
+
+
+    /*
+       Starting snake
+    */
+
+    snake = [
+
+        {
+            x: 10,
+            y: 10
+        },
+
+        {
+            x: 9,
+            y: 10
+        },
+
+        {
+            x: 8,
+            y: 10
+        }
+
+    ];
+
+
+    /*
+       Snake starts moving RIGHT
+    */
+
+    direction = {
+
+        x: 1,
+
+        y: 0
+
+    };
+
+
+    nextDirection = {
+
+        x: 1,
+
+        y: 0
+
+    };
+
+
+    /*
+       Reset current score
+
+       IMPORTANT:
+       High score is NOT reset.
+    */
+
+    score = 0;
+
+
+    gameRunning = true;
+
+    paused = false;
+
+
+    /*
+       Display current score
+    */
+
+    document.getElementById("score")
+        .textContent = score;
+
+
+    /*
+       Display saved high score
+    */
+
+    document.getElementById("highScore")
+        .textContent = highScore;
+
+
+    /*
+       Hide game over screen
+    */
+
+    document.getElementById("gameOver")
+        .style.display = "none";
+
+
+    /*
+       Reset pause button
+    */
+
+    document.getElementById("pauseButton")
+        .textContent = "⏸️ Pause";
+
+
+    /*
+       Create food
+    */
+
+    createFood();
+
+
+    /*
+       Start automatic movement
+    */
+
+    startTimer();
+
+
+    /*
+       Draw game
+    */
+
+    draw();
+
+}
+
+
+/* =========================================
+   START TIMER
+========================================= */
+
+function startTimer() {
+
+
+    clearInterval(gameTimer);
+
+
+    gameTimer = setInterval(
+
+        gameLoop,
+
+        getSpeed()
+
+    );
+
+}
+
+
+/* =========================================
+   SPEED
+========================================= */
+
+function getSpeed() {
+
+
+    /*
+       Snake becomes faster
+       every 5 points
+    */
+
+    return Math.max(
+
+        60,
+
+        150 -
+        Math.floor(score / 5) * 10
+
+    );
+
+}
+
+
+/* =========================================
+   UPDATE SPEED DISPLAY
+========================================= */
+
+function updateSpeedDisplay() {
+
+
+    let speedLevel =
+
+        1 +
+        Math.floor(score / 5);
+
+
+    document.getElementById("speed")
+        .textContent =
+        speedLevel + "x";
+
+}
+
+
+/* =========================================
+   GAME LOOP
+========================================= */
+
+function gameLoop() {
+
+
+    if (!gameRunning) {
+
+        return;
+
+    }
+
+
+    if (paused) {
+
+        return;
+
+    }
+
+
+    /*
+       Apply direction
+    */
+
+    direction = nextDirection;
+
+
+    /*
+       Create new head
+    */
+
+    let newHead = {
+
+        x:
+            snake[0].x +
+            direction.x,
+
+        y:
+            snake[0].y +
+            direction.y
+
+    };
+
+
+    /* =========================================
+       WALL WRAPPING
+    ========================================= */
+
+
+    /*
+       RIGHT → LEFT
+    */
+
+    if (newHead.x >= tiles) {
+
+        newHead.x = 0;
+
+    }
+
+
+    /*
+       LEFT → RIGHT
+    */
+
+    if (newHead.x < 0) {
+
+        newHead.x = tiles - 1;
+
+    }
+
+
+    /*
+       BOTTOM → TOP
+    */
+
+    if (newHead.y >= tiles) {
+
+        newHead.y = 0;
+
+    }
+
+
+    /*
+       TOP → BOTTOM
+    */
+
+    if (newHead.y < 0) {
+
+        newHead.y = tiles - 1;
+
+    }
+
+
+    /* =========================================
+       SELF COLLISION
+    ========================================= */
+
+    for (
+        let i = 0;
+        i < snake.length;
+        i++
+    ) {
+
+
+        if (
+
+            newHead.x === snake[i].x &&
+
+            newHead.y === snake[i].y
+
+        ) {
+
+
+            gameOver();
+
+
+            return;
+
+        }
+
+    }
+
+
+    /*
+       Add new head
+    */
+
+    snake.unshift(newHead);
+
+
+    /* =========================================
+       FOOD
+    ========================================= */
+
+    if (
+
+        newHead.x === food.x &&
+
+        newHead.y === food.y
+
+    ) {
+
+
+        /*
+           Increase score
+        */
+
+        score++;
+
+
+        document.getElementById("score")
+            .textContent = score;
+
+
+        /*
+           Update highest score
+        */
+
+        if (score > highScore) {
+
+
+            highScore = score;
+
+
+            /*
+               Save highest score
+               permanently
+            */
+
+            localStorage.setItem(
+
+                "snakeHighScore",
+
+                highScore
+
+            );
+
+
+            /*
+               Display highest score
+            */
+
+            document.getElementById("highScore")
+                .textContent = highScore;
+
+        }
+
+
+        /*
+           Update speed
+        */
+
+        updateSpeedDisplay();
+
+
+        /*
+           Create new food
+        */
+
+        createFood();
+
+
+        /*
+           Restart timer
+           with new speed
+        */
+
+        startTimer();
+
+    }
+
+
+    else {
+
+
+        /*
+           Remove tail
+        */
+
+        snake.pop();
+
+    }
+
+
+    /*
+       Draw
+    */
+
+    draw();
+
+}
+
+
+/* =========================================
+   DRAW GAME
+========================================= */
+
+function draw() {
+
+
+    /*
+       White background
+    */
+
+    ctx.fillStyle = "white";
+
+
+    ctx.fillRect(
+
+        0,
+
+        0,
+
+        canvas.width,
+
+        canvas.height
+
+    );
+
+
+    /* =========================================
+       GRID
+    ========================================= */
+
+    ctx.strokeStyle = "#eeeeee";
+
+    ctx.lineWidth = 1;
+
+
+    for (
+
+        let x = 0;
+
+        x <= canvas.width;
+
+        x += tileSize
+
+    ) {
+
+
+        ctx.beginPath();
+
+
+        ctx.moveTo(
+
+            x,
+
+            0
+
+        );
+
+
+        ctx.lineTo(
+
+            x,
+
+            canvas.height
+
+        );
+
+
+        ctx.stroke();
+
+    }
+
+
+    for (
+
+        let y = 0;
+
+        y <= canvas.height;
+
+        y += tileSize
+
+    ) {
+
+
+        ctx.beginPath();
+
+
+        ctx.moveTo(
+
+            0,
+
+            y
+
+        );
+
+
+        ctx.lineTo(
+
+            canvas.width,
+
+            y
+
+        );
+
+
+        ctx.stroke();
+
+    }
+
+
+    /* =========================================
+       DRAW FOOD
+    ========================================= */
+
+    const foodX =
+
+        food.x *
+        tileSize +
+        tileSize / 2;
+
+
+    const foodY =
+
+        food.y *
+        tileSize +
+        tileSize / 2;
+
+
+    /*
+       Food shadow
+    */
+
+    ctx.shadowColor = "#ef4444";
+
+    ctx.shadowBlur = 10;
+
+
+    ctx.fillStyle = "#ef4444";
+
+
+    ctx.beginPath();
+
+
+    ctx.arc(
+
+        foodX,
+
+        foodY,
+
+        10,
+
+        0,
+
+        Math.PI * 2
+
+    );
+
+
+    ctx.fill();
+
+
+    ctx.shadowBlur = 0;
+
+
+    /* =========================================
+       DRAW SNAKE
+    ========================================= */
+
+    snake.forEach(
+
+        function(part, index) {
+
+
+            const x =
+
+                part.x *
+                tileSize;
+
+
+            const y =
+
+                part.y *
+                tileSize;
+
+
+            /*
+               Snake head
+            */
+
+            if (index === 0) {
+
+                ctx.fillStyle =
+                    "#15803d";
+
+            }
+
+
+            /*
+               Snake body
+            */
+
+            else {
+
+                ctx.fillStyle =
+                    "#22c55e";
+
+            }
+
+
+            /*
+               Shadow
+            */
+
+            ctx.shadowColor =
+                "#16a34a";
+
+            ctx.shadowBlur = 5;
+
+
+            /*
+               Draw body
+            */
+
+            ctx.fillRect(
+
+                x + 2,
+
+                y + 2,
+
+                tileSize - 4,
+
+                tileSize - 4
+
+            );
+
+
+            ctx.shadowBlur = 0;
+
+
+        }
+
+    );
+
+
+    /*
+       Draw eyes
+    */
+
+    drawEyes();
+
+}
+
+
+/* =========================================
+   DRAW EYES
+========================================= */
+
+function drawEyes() {
+
+
+    const head = snake[0];
+
+
+    const centerX =
+
+        head.x *
+        tileSize +
+        tileSize / 2;
+
+
+    const centerY =
+
+        head.y *
+        tileSize +
+        tileSize / 2;
+
+
+    ctx.fillStyle = "white";
+
+
+    let eye1;
+
+    let eye2;
+
+
+    /*
+       RIGHT
+    */
+
+    if (direction.x === 1) {
+
+
+        eye1 = {
+
+            x: centerX + 7,
+
+            y: centerY - 6
+
+        };
+
+
+        eye2 = {
+
+            x: centerX + 7,
+
+            y: centerY + 6
+
+        };
+
+    }
+
+
+    /*
+       LEFT
+    */
+
+    else if (direction.x === -1) {
+
+
+        eye1 = {
+
+            x: centerX - 7,
+
+            y: centerY - 6
+
+        };
+
+
+        eye2 = {
+
+            x: centerX - 7,
+
+            y: centerY + 6
+
+        };
+
+    }
+
+
+    /*
+       DOWN
+    */
+
+    else if (direction.y === 1) {
+
+
+        eye1 = {
+
+            x: centerX - 6,
+
+            y: centerY + 7
+
+        };
+
+
+        eye2 = {
+
+            x: centerX + 6,
+
+            y: centerY + 7
+
+        };
+
+    }
+
+
+    /*
+       UP
+    */
+
+    else {
+
+
+        eye1 = {
+
+            x: centerX - 6,
+
+            y: centerY - 7
+
+        };
+
+
+        eye2 = {
+
+            x: centerX + 6,
+
+            y: centerY - 7
+
+        };
+
+    }
+
+
+    /*
+       Eye 1
+    */
+
+    ctx.beginPath();
+
+
+    ctx.arc(
+
+        eye1.x,
+
+        eye1.y,
+
+        3,
+
+        0,
+
+        Math.PI * 2
+
+    );
+
+
+    ctx.fill();
+
+
+    /*
+       Eye 2
+    */
+
+    ctx.beginPath();
+
+
+    ctx.arc(
+
+        eye2.x,
+
+        eye2.y,
+
+        3,
+
+        0,
+
+        Math.PI * 2
+
+    );
+
+
+    ctx.fill();
+
+}
+
+
+/* =========================================
+   CREATE FOOD
+========================================= */
+
+function createFood() {
+
+
+    do {
+
+
+        food = {
+
+            x:
+
+                Math.floor(
+
+                    Math.random() *
+                    tiles
+
+                ),
+
+
+            y:
+
+                Math.floor(
+
+                    Math.random() *
+                    tiles
+
+                )
+
+        };
+
+
+    }
+
+
+    while (
+
+        snake.some(
+
+            function(part) {
+
+
+                return (
+
+                    part.x === food.x &&
+
+                    part.y === food.y
+
+                );
+
+
+            }
+
+        )
+
+    );
+
+}
+
+
+/* =========================================
+   KEYBOARD CONTROLS
+========================================= */
+
+document.addEventListener(
+
+    "keydown",
+
+    function(event) {
+
+
+        const key =
+            event.key.toLowerCase();
+
+
+        /*
+           UP
+        */
+
+        if (
+
+            (
+                key === "arrowup" ||
+                key === "w"
+            )
+
+            &&
+
+            direction.y !== 1
+
+        ) {
+
+
+            nextDirection = {
+
+                x: 0,
+
+                y: -1
+
+            };
+
+        }
+
+
+        /*
+           DOWN
+        */
+
+        else if (
+
+            (
+                key === "arrowdown" ||
+                key === "s"
+            )
+
+            &&
+
+            direction.y !== -1
+
+        ) {
+
+
+            nextDirection = {
+
+                x: 0,
+
+                y: 1
+
+            };
+
+        }
+
+
+        /*
+           LEFT
+        */
+
+        else if (
+
+            (
+                key === "arrowleft" ||
+                key === "a"
+            )
+
+            &&
+
+            direction.x !== 1
+
+        ) {
+
+
+            nextDirection = {
+
+                x: -1,
+
+                y: 0
+
+            };
+
+        }
+
+
+        /*
+           RIGHT
+        */
+
+        else if (
+
+            (
+                key === "arrowright" ||
+                key === "d"
+            )
+
+            &&
+
+            direction.x !== -1
+
+        ) {
+
+
+            nextDirection = {
+
+                x: 1,
+
+                y: 0
+
+            };
+
+        }
+
+
+        /*
+           SPACE = PAUSE
+        */
+
+        else if (
+
+            event.code === "Space"
+
+        ) {
+
+
+            pauseGame();
+
+        }
+
+    }
+
+);
+
+
+/* =========================================
+   PAUSE GAME
+========================================= */
+
+function pauseGame() {
+
+
+    if (!gameRunning) {
+
+        return;
+
+    }
+
+
+    paused = !paused;
+
+
+    const button =
+
+        document.getElementById(
+            "pauseButton"
+        );
+
+
+    if (paused) {
+
+
+        button.textContent =
+            "▶️ Resume";
+
+    }
+
+
+    else {
+
+
+        button.textContent =
+            "⏸️ Pause";
+
+    }
+
+}
+
+
+/* =========================================
+   GAME OVER
+========================================= */
+
+function gameOver() {
+
+
+    gameRunning = false;
+
+
+    clearInterval(gameTimer);
+
+
+    /*
+       Show final score
+    */
+
+    document.getElementById(
+        "finalScore"
+    ).textContent =
+
+        "Your Score: " + score;
+
+
+    /*
+       Check if this was
+       a new record
+    */
+
+    if (
+
+        score === highScore &&
+        score > 0
+
+    ) {
+
+
+        document.getElementById(
+            "newRecord"
+        ).style.display = "block";
+
+    }
+
+
+    else {
+
+
+        document.getElementById(
+            "newRecord"
+        ).style.display = "none";
+
+    }
+
+
+    /*
+       Show game over
+    */
+
+    document.getElementById(
+        "gameOver"
+    ).style.display = "flex";
+
+}
+
+
+/* =========================================
+   RESTART GAME
+========================================= */
+
+function restartGame() {
+
+
+    clearInterval(gameTimer);
+
+
+    /*
+       IMPORTANT:
+       We DO NOT reset highScore here.
+    */
+
+    startGame();
+
+}
+
+
+/* =========================================
+   START THE GAME
+========================================= */
+
+startGame();
+
+
+</script>
+
+
+</body>
+
+</html>
